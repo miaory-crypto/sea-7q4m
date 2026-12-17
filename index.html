@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>亲启</title><body style="background:#ede9e0;color:#393451;text-align:center"><p style="margin:44vh 8vw;letter-spacing:.1em">正在打开…</p>
+<script>
+(async()=>{
+const p=document.querySelector('p'),secret=location.hash.slice(1)
+if(!secret){p.textContent='请使用包含解锁码的完整链接打开。';return}
+try{
+const subtle=crypto.subtle
+const k=await subtle.importKey('raw',await subtle.digest('SHA-256',new TextEncoder().encode(secret)),'AES-GCM',false,['decrypt'])
+async function load(name){
+const r=await fetch(name+'.bin')
+if(!r.ok)throw Error()
+const a=new Uint8Array(await r.arrayBuffer())
+return subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.subarray(12))
+}
+const page=new TextDecoder().decode(await load('main'))
+document.open();document.write(page);document.close()
+window.giftPhotos[1]=window.giftPhotos.bridge
+document.addEventListener('click',async function original(e){
+ if(!e.target.closest('#zoom,article img')||document.querySelector('dialog.full img')?.src!==window.giftPhotos.bridge)return
+ try{
+ const src=URL.createObjectURL(new Blob([await load('extra')],{type:'image/jpeg'}))
+ window.giftPhotos[1]=src
+ const img=document.querySelector('dialog.full img')
+ if(img)img.src=src
+ document.removeEventListener('click',original)
+ }catch{}
+})
+}catch{p.textContent='无法打开，请确认链接完整，或用手机浏览器重新打开。'}
+})()
+</script></body></html>
